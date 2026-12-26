@@ -1,0 +1,8 @@
+*.bak
+*.bak-*
+*.backup
+*.backup-*
+index.html.bak*
+index.html.backup*
+gallery.html
+node_modules/

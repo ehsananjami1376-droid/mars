@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#160d08">
+<title>Mars Backgammon</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;background:#160d08}
+.landscape{position:fixed;width:100vh;height:100vw;left:calc(50% + 30px);top:calc(50% - 62px);transform:translate(-50%,-50%) rotate(90deg);overflow:hidden}
+.hidden{display:none!important}
+.lobby-hotspot{position:absolute;z-index:10;width:17%;height:27%;border:0;background:transparent;box-shadow:none;border-radius:0;padding:0;font-size:32px;display:flex;align-items:center;justify-content:center}
+.left-game{left:calc(78% - 492px);top:calc(70% - 3px);width:calc(17% + 60px)}
+.left-game img{width:calc(100% + 100px);height:100%;flex:none;display:block;object-fit:fill;pointer-events:none}
+.empty-middle{left:calc(78% - 333px);top:calc(36.5% + 136px)}
+.empty-middle img{width:calc(100% + 230px)}
+.empty-right{left:78%;top:3%}
+.board{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
+.vip-placeholder{position:absolute;right:80px;bottom:25px;width:285px;height:115px;z-index:11;border:0;border-radius:0;background:transparent;padding:0;opacity:1;overflow:hidden}
+.dice-area{position:absolute;left:calc(50% - 111px);top:calc(50% - 56px);transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:12px}
+.dice-row{display:flex;gap:18px}
+
+.dice-row{display:flex;gap:24px;perspective:850px;align-items:center;justify-content:center}
+.die{position:relative;width:43px;height:43px;display:block;padding:0;border:0;background:transparent;transform-style:preserve-3d;will-change:transform}
+.face{position:absolute;inset:0;width:43px;height:43px;border:2px solid #c5a04c;border-radius:10px;background:linear-gradient(145deg,#fff,#dce1e9);box-shadow:inset 0 2px 5px #fff,0 0 5px #0005;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:6px;gap:2px;backface-visibility:hidden}
+.front{transform:translateZ(21.5px)}
+.back{transform:rotateY(180deg) translateZ(21.5px)}
+.right{transform:rotateY(90deg) translateZ(21.5px)}
+.left{transform:rotateY(-90deg) translateZ(21.5px)}
+.top{transform:rotateX(90deg) translateZ(21.5px)}
+.bottom{transform:rotateX(-90deg) translateZ(21.5px)}
+.pip{width:100%;height:100%;max-width:11px;max-height:11px;align-self:center;justify-self:center;border-radius:50%;background:radial-gradient(circle at 30% 25%,#777,#222 55%,#050505);box-shadow:0 1px 3px #000}
+.die.rolling{z-index:5}
+.result{color:white;background:#14233ddd;border:1px solid #e5bd61;border-radius:18px;padding:5px 15px;font:bold 15px sans-serif}
+button{border:1px solid #f1d17a;border-radius:22px;padding:9px 25px;color:white;background:linear-gradient(145deg,#a66d19,#68400e);font:bold 15px sans-serif;box-shadow:0 3px 8px #0008}
+button:disabled{opacity:.7}
+.profile-button{position:absolute;left:calc(50% - 111px);top:calc(50% - 56px);transform:translate(-50%,-50%);width:65px;height:59px;border-radius:50%;background:linear-gradient(180deg,#76513A 0%,#493021 13%,#321B14 38%,#24130F 72%,#160B08 100%);border:0;box-shadow:inset 0 2px 4px #D9AE7555,inset 0 -3px 5px #000000AA,0 0 7px #D0A15A66;z-index:20;padding:0;font-size:32px;display:flex;align-items:center;justify-content:center}
+
+.ghab-button{position:absolute;width:92px;height:92px;left:calc(50% - 210px);top:calc(50% - 70px);transform:translate(-50%,-50%);border:0!important;border-radius:50%!important;padding:0!important;background:transparent!important;box-shadow:none!important;color:#f5d88b;font-size:38px;z-index:4;display:flex;align-items:center;justify-content:center}
+.ghab-image{position:absolute;width:120px;height:120px;left:calc(50% - 210px);top:calc(50% - 70px);transform:translate(-50%,-50%);object-fit:contain;z-index:2}
+
+
+.avatar-panel{position:absolute;left:calc(50% + 30px);top:50%;transform:translate(-50%,-50%);width:86%;height:68%;z-index:50;background:url('/mars/dokme.png') center center/120% 120% no-repeat;border:1px solid #d7b45e;border-radius:12px;box-shadow:0 0 0 100vmax #0009,0 0 18px #d7b45e88;padding:12px 14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.avatar-panel.hidden{display:none!important}
+.avatar-panel-title{color:#fff0c4;font:900 19px sans-serif;text-align:center}
+.avatar-panel-close{position:absolute;left:10px;top:8px;width:34px;height:34px;padding:0;border:1px solid #e3c77d;border-radius:50%;background:#321b14;color:white;font-size:22px}
+.avatar-strip{width:100%;min-width:0;display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;direction:rtl;padding:10px 6px 14px;scrollbar-width:thin;scrollbar-color:#d4ad55 #321b14;touch-action:pan-y}
+.avatar-card{flex:0 0 88px;min-width:88px;height:96px;border:0;background:transparent;box-shadow:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:5px;color:white;font:bold 12px sans-serif}
+.avatar-placeholder{width:76px;height:76px;flex:0 0 76px;border:1px solid #d9b85e;border-radius:50%;background:linear-gradient(145deg,#493021,#160d08);display:flex;align-items:center;justify-content:center;color:#f4d98f;font:bold 17px sans-serif}
+.avatar-card.selected .avatar-placeholder{outline:2px solid #fff0a8;box-shadow:0 0 10px #f2cf70}
+.avatar-cost{color:#ffe5a0;font-size:11px;white-space:nowrap}
+.avatar-note{color:#fff2d0;font:12px sans-serif;text-align:center}
+
+.profile-menu-button{position:absolute;width:200px;height:100px;padding:0;background:url('/mars/dokme.png') center/100% 100% no-repeat;border:0;border-radius:5px;box-shadow:0 0 7px #D0A15A66;z-index:5}
+#nameButton{left:calc(50% - 110px);top:calc(50% - 120px)}
+#statsButton{left:calc(50% - 110px);top:calc(50% + 20px)}
+#shopButton{left:calc(50% + 110px);top:calc(50% + 20px)}
+
+.profile-small-button{position:absolute;right:5%;top:calc(5% + 40px);width:100px;height:50px;padding:0;border:0!important;border-radius:5px;background:url('/mars/dokme.png') center/100% 100% no-repeat;box-shadow:none!important;z-index:6}
+.profile-page{background:url('/mars/dokme.png') center top/120% calc(100% + 80px) no-repeat;z-index:30}
+.name-box{display:flex;align-items:center;justify-content:center;padding-top:4px;box-sizing:border-box;color:#000;font:900 16px sans-serif;-webkit-text-stroke:0.3px #000;text-shadow:0 0 1px #000;overflow:hidden;position:absolute;left:calc(50% + 30px);top:calc(50% - 62px);transform:translate(-50%,-50%);width:165px;height:28px;background:url('/mars/dokme.png') center center/120% calc(100% + 80px) no-repeat;border:0;box-shadow:inset 0 2px 4px #D9AE7555,inset 0 -3px 5px #000000AA,0 0 7px #D0A15A66;border-radius:5px;z-index:20}
+.level-box{position:absolute;left:calc(50% + 33px);top:calc(50% - 24px);transform:translate(-50%,-50%);width:135px;height:25px;background:url('/mars/dokme.png') center center/120% calc(100% + 80px) no-repeat;border:0;box-shadow:inset 0 2px 4px #D9AE7555,inset 0 -3px 5px #000000AA,0 0 7px #D0A15A66;border-radius:5px;z-index:20}
+.gem-box{position:absolute;left:calc(50% + 29px);top:calc(50% + 14px);transform:translate(-50%,-50%);width:120px;height:25px;background:url('/mars/dokme.png') center center/120% calc(100% + 80px) no-repeat;border:0;box-shadow:inset 0 2px 4px #D9AE7555,inset 0 -3px 5px #000000AA,0 0 7px #D0A15A66;border-radius:5px;z-index:20}
+.gem-box{padding:0;color:#111;font:900 14px sans-serif;cursor:pointer;text-align:center}
+.store-overlay{z-index:100;background:#0009}
+.store-panel{position:absolute;left:calc(50% + 30px);top:50%;transform:translate(-50%,-50%);width:86%;height:68%;box-sizing:border-box;background:url('/mars/dokme.png') center center/120% 120% no-repeat;border:1px solid #d7b45e;border-radius:12px;box-shadow:0 0 18px #d7b45e88;padding:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.store-title{font:900 22px sans-serif;color:#24170c}
+.store-close{position:absolute;top:8px;right:10px;width:34px;height:34px;border:0;border-radius:50%;background:#5a321d;color:#fff;font-size:25px;z-index:2}
+.store-items{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;overflow:visible}
+.store-item{min-height:86px;border:0;border-radius:8px;background:url('/mars/dokme.png') center/100% 100% no-repeat;color:#24170b;font:900 14px sans-serif;padding:8px 5px;box-shadow:0 2px 5px #0005;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.store-item small{display:block;margin-top:3px;font-size:11px;font-weight:900;line-height:1.5;color:#080500;text-shadow:none}.store-item{color:#080500;font-weight:900;text-shadow:none;-webkit-text-stroke:.35px #080500}.store-item.vip-item{grid-column:1/-1;min-height:126px;font-size:21px;padding:7px 18px;gap:2px}.store-item.vip-item small{font-size:14px;margin-top:1px;line-height:1.3}.store-item.vip-item .vip-description{font-size:13px;white-space:nowrap;margin:2px 0 0;line-height:1.3}
+.store-caption{font:700 12px sans-serif;color:#382514;text-align:center}
+.vip-page{background-image:url('/mars/dokme.png');background-position:center center;background-size:calc(100% + 400px) calc(100% + 400px);background-repeat:no-repeat;z-index:40}
+
+.vip-choice{position:absolute;left:50%;transform:translateX(-50%);width:42%;height:18%;border:2px solid #b88b45;border-radius:14px;background:rgba(75,38,18,.82);color:#fff;font:900 22px sans-serif;z-index:42}
+.vip-battle{top:27%}
+.vip-ranking{top:55%}
+.vip-back{position:absolute;top:5%;right:5%;padding:6px 13px;border:1px solid #b88b45;border-radius:8px;background:rgba(75,38,18,.85);color:white;font:800 13px sans-serif;z-index:43}
+
+
+#mamoliGameButton{position:absolute;right:450px;bottom:25px;width:285px;height:75px;z-index:20;border:0;border-radius:0;background:transparent;padding:0}
+
+</style>
+</head>
+<body>
+<div class="landscape lobby" id="lobbyScreen">
+<button id="mamoliGameButton" type="button" aria-label="ورود به بازی معمولی" onclick="showGame()"></button>
+
+<button class="profile-button" aria-label="پروفایل" onclick="showProfile()">👤</button>
+<div class="name-box" id="nameBox" aria-label="کادر نام"></div>
+<div class="level-box" id="levelBox" aria-label="کادر سطح"></div>
+<button class="gem-box" id="gemBox" aria-label="فروشگاه الماس" onclick="openStore()">💎 5</button>
+<img class="board" src="/mars/backgammon.png?v=3" alt="Mars Lobby">
+<button class="lobby-hotspot left-game" aria-label="بازی معمولی 1vs1" onclick="showGame()"><img src="/mars/mamoli.png?v=2" alt="بازی معمولی 1vs1"></button>
+<button class="lobby-hotspot empty-middle" aria-label="به زودی"></button>
+<button class="lobby-hotspot empty-right" aria-label="به زودی"></button>
+<button class="vip-placeholder" type="button" onclick="showVipPage()"><img src="/mars/vip.png" alt="VIP" style="width:100%;height:100%;object-fit:fill;display:block"></button>
+</div>
+<div class="landscape vip-page hidden" id="vipPage">
+
+
+
+
+<button class="vip-choice vip-battle" type="button">نبرد استادان</button>
+<button class="vip-choice vip-ranking" type="button">جدول استاد بزرگان</button>
+<button class="vip-back" type="button" onclick="closeVipPage()">بازگشت</button>
+</div>
+<div class="landscape game hidden" id="gameScreen">
+<img class="board" src="/mars/safhe.png?v=2" alt="">
+<div class="dice-area">
+<div class="dice-row"><div class="die" id="die1"></div><div class="die" id="die2"></div></div>
+<div class="result" id="result">تاس بریز</div>
+<button id="roll" onclick="rollDice()">🎲 پرتاب تاس</button>
+<button onclick="showLobby()">🏠 بازگشت به لابی</button>
+</div>
+</div>
+<div class="landscape profile-page hidden" id="profilePage"><img class="ghab-image" src="/mars/ghab.png" alt="قاب پروفایل"><button class="ghab-button" id="ghabButton" aria-label="انتخاب تصویر پروفایل" onclick="openAvatarPanel()">👤</button>
+<div class="avatar-panel hidden" id="avatarPanel">
+<button class="avatar-panel-close" onclick="closeAvatarPanel()">×</button>
+<div class="avatar-panel-title">انتخاب تصویر پروفایل</div>
+<div class="avatar-strip" id="avatarStrip"></div>
+
+</div>
+<button class="profile-menu-button" id="nameButton" aria-label="تغییر نام" onclick="changePlayerName()"></button>
+<button class="profile-menu-button" id="statsButton" aria-label="آمار"></button>
+<button class="profile-menu-button" id="shopButton" aria-label="فروشگاه" onclick="openStore()"></button>
+<button class="profile-small-button" id="extraProfileButton" aria-label="بازگشت" onclick="showLobby()">بازگشت></button></div>
+<div class="landscape store-overlay hidden" id="storePanel"><div class="store-panel"><button class="store-close" onclick="closeStore()">×</button><div class="store-title">فروشگاه</div><div class="store-items"><button class="store-item" onclick="storeNotConnected()">💎 ۲۰۰ الماس<small>۴۹٬۰۰۰ تومان</small></button><button class="store-item" onclick="storeNotConnected()">💎 ۵۰۰ الماس<small>۹۹٬۰۰۰ تومان</small></button><button class="store-item" onclick="storeNotConnected()">💎 ۱۰۰۰ الماس<small>۱۵۹٬۰۰۰ تومان</small></button><button class="store-item vip-item" onclick="storeNotConnected()">👑 VIP یک‌ماهه<small>۲۹۹٬۰۰۰ تومان</small><small class="vip-description">دسترسی به میز vip (نبرد بزرگان)، همه اواتار ها رایگان</small></button></div><div class="store-caption">برای خرید واقعی، درگاه پرداخت امن باید متصل شود.</div></div></div>
+<script>
+
+if(localStorage.getItem('marsDiamonds')===null)localStorage.setItem('marsDiamonds','5');
+function updateGemBalance(){
+ const balance=Number(localStorage.getItem('marsDiamonds')||5);
+ const gem=document.getElementById('gemBox');
+ if(gem)gem.textContent='💎 '+balance;
+}
+function openStore(){document.getElementById('storePanel').classList.remove('hidden');}
+function closeStore(){document.getElementById('storePanel').classList.add('hidden');}
+function storeNotConnected(){alert('درگاه پرداخت هنوز متصل نشده است؛ خریدی انجام نمی‌شود.');}
+updateGemBalance();
+
+function openAvatarPanel(){
+ document.getElementById('avatarPanel').classList.remove('hidden');
+ renderAvatarChoices();
+}
+function closeAvatarPanel(){
+ document.getElementById('avatarPanel').classList.add('hidden');
+}
+function enableAvatarDrag(strip){
+ if(strip.dataset.dragReady==='1')return;
+ strip.dataset.dragReady='1';
+ const panel=document.getElementById('avatarPanel');
+ panel.style.touchAction='none';
+ strip.style.touchAction='none';
+ let startX=0,startScroll=0,lastX=0,lastTime=0,velocity=0,moved=false,raf=0;
+ const speed=3;
+ panel.addEventListener('touchstart',e=>{
+  if(e.target.closest('.avatar-panel-close'))return;
+  cancelAnimationFrame(raf);
+  const t=e.touches[0];
+  startX=lastX=t.clientX;
+  startScroll=strip.scrollLeft;
+  lastTime=performance.now();
+  velocity=0;
+  moved=false;
+ },{passive:true});
+ panel.addEventListener('touchmove',e=>{
+  if(!e.touches.length)return;
+  const now=performance.now(),x=e.touches[0].clientX;
+  const delta=startX-x;
+  if(Math.abs(delta)>4)moved=true;
+  if(moved){
+   e.preventDefault();
+   strip.scrollLeft=startScroll+delta*speed;
+   const dt=Math.max(1,now-lastTime);
+   velocity=((lastX-x)/dt)*speed*16;
+  }
+  lastX=x;lastTime=now;
+ },{passive:false});
+ panel.addEventListener('touchend',()=>{
+  let v=velocity;
+  const glide=()=>{
+   if(Math.abs(v)<0.35)return;
+   strip.scrollLeft+=v;
+   v*=0.94;
+   raf=requestAnimationFrame(glide);
+  };
+  raf=requestAnimationFrame(glide);
+ },{passive:true});
+ let mouseDown=false,mouseX=0,mouseScroll=0;
+ panel.addEventListener('mousedown',e=>{
+  if(e.target.closest('.avatar-panel-close'))return;
+  mouseDown=true;mouseX=e.clientX;mouseScroll=strip.scrollLeft;
+ });
+ window.addEventListener('mousemove',e=>{
+  if(mouseDown)strip.scrollLeft=mouseScroll+(mouseX-e.clientX)*speed;
+ });
+ window.addEventListener('mouseup',()=>{mouseDown=false;});
+}
+function renderAvatarChoices(){
+ const strip=document.getElementById('avatarStrip');
+ if(strip.dataset.ready==='1')return;
+ enableAvatarDrag(strip);
+ const selected=localStorage.getItem('marsAvatar')||'p1';
+ for(let i=1;i<=30;i++){
+  const id='p'+i;
+  const card=document.createElement('button');
+  card.type='button';
+  card.className='avatar-card'+(id===selected?' selected':'');
+  const image=document.createElement('span');
+  image.className='avatar-placeholder';
+  const cost=document.createElement('span');
+  cost.className='avatar-cost';
+  cost.textContent='رایگان';
+  card.append(image,cost);
+  card.addEventListener('click',()=>{
+   localStorage.setItem('marsAvatar',id);
+   strip.querySelectorAll('.avatar-card').forEach(x=>x.classList.remove('selected'));
+   card.classList.add('selected');
+  });
+  strip.appendChild(card);
+ }
+ strip.dataset.ready='1';
+}
+
+function showProfile(){
+ document.getElementById("lobbyScreen").classList.add("hidden");
+ document.getElementById("profilePage").classList.remove("hidden");
+}
+function showGame(){
+ document.getElementById('lobbyScreen').classList.add('hidden');
+ document.getElementById('gameScreen').classList.remove('hidden');
+}
+function showLobby(){
+ document.getElementById('gameScreen').classList.add('hidden');
+ document.getElementById('profilePage').classList.add('hidden');
+ document.getElementById('vipPage').classList.add('hidden');
+ document.getElementById('lobbyScreen').classList.remove('hidden');
+}
+function showVipPage(){
+ document.getElementById('lobbyScreen').classList.add('hidden');
+ document.getElementById('vipPage').classList.remove('hidden');
+}
+function closeVipPage(){
+ document.getElementById('vipPage').classList.add('hidden');
+ document.getElementById('lobbyScreen').classList.remove('hidden');
+}
+
+function changePlayerName(){
+ const current=localStorage.getItem('marsPlayerName')||'';
+ const name=prompt('نام بازیکن را وارد کن:',current);
+ if(name===null)return;
+ const clean=name.trim();
+ if(!clean){alert('نام نمی‌تواند خالی باشد.');return;}
+ if(clean.length>20){alert('نام حداکثر ۲۰ کاراکتر باشد.');return;}
+ localStorage.setItem('marsPlayerName',clean);
+ updatePlayerName();
+}
+function updatePlayerName(){
+ const name=localStorage.getItem('marsPlayerName')||'';
+ document.getElementById('nameBox').textContent=name;
+ document.getElementById('nameButton').textContent=name;
+}
+updatePlayerName();
+
+const layouts={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+
+const faceNames=['front','back','right','left','top','bottom'];
+const faceValues=[1,6,3,4,2,5];
+function showDie(id,n){
+ const el=document.getElementById(id);
+ el.innerHTML='';
+ faceNames.forEach((name,i)=>{
+  const face=document.createElement('div');
+  face.className='face '+name;
+  const value=faceValues[i];
+  for(let j=0;j<9;j++){
+   const pip=document.createElement('span');
+   if(layouts[value].includes(j))pip.className='pip';
+   face.appendChild(pip);
+  }
+  el.appendChild(face);
+ });
+ orientDie(el,n);
+}
+function orientDie(el,n){
+ const rotations={
+  1:[0,0],6:[0,180],3:[0,-90],
+  4:[0,90],2:[-90,0],5:[90,0]
+ };
+ const r=rotations[n];
+ el.style.transform='rotateX('+r[0]+'deg) rotateY('+r[1]+'deg)';
+}
+showDie('die1',1);showDie('die2',1);
+let busy=false;
+
+function randomBetween(min,max){
+ return min+Math.random()*(max-min);
+}
+function rollNatural(el,n){
+ const base={
+  1:[0,0],6:[0,180],3:[0,-90],
+  4:[0,90],2:[-90,0],5:[90,0]
+ }[n];
+
+ const sign=()=>Math.random()<.5?-1:1;
+ const fx=base[0]+sign()*(2+Math.floor(Math.random()*3))*360;
+ const fy=base[1]+sign()*(2+Math.floor(Math.random()*3))*360;
+ const fz=sign()*(1+Math.floor(Math.random()*3))*360;
+
+ const heights=[-8,-43,-19,-34,-9,0];
+ const frames=[0,.13,.30,.48,.67,.84,1].map((t,i)=>{
+  let x,y,z,rx,ry,rz;
+  if(i===0){
+   x=0;y=0;z=0;rx=0;ry=0;rz=0;
+  }else if(i===6){
+   x=0;y=0;z=0;rx=fx;ry=fy;rz=fz;
+  }else{
+   x=randomBetween(-22,22);
+   y=heights[i]+randomBetween(-9,9);
+   z=randomBetween(-12,28);
+   rx=fx*t+randomBetween(-115,115);
+   ry=fy*t+randomBetween(-115,115);
+   rz=fz*t+randomBetween(-100,100);
+  }
+  return {
+   offset:t,
+   transform:`perspective(650px) translate3d(${x}px,${y}px,${z}px) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg)`
+  };
+ });
+
+ const duration=randomBetween(1400,1900);
+ const animation=el.animate(frames,{
+  duration,
+  easing:'cubic-bezier(.2,.65,.25,1)',
+  fill:'forwards'
+ });
+
+ return animation.finished.then(()=>{
+  showDie(el.id,n);
+  animation.cancel();
+ });
+}
+
+async function rollDice(){
+ if(busy)return;
+ busy=true;
+ const button=document.getElementById('roll');
+ button.disabled=true;
+ const a=1+Math.floor(Math.random()*6);
+ const b=1+Math.floor(Math.random()*6);
+ const d1=document.getElementById('die1');
+ const d2=document.getElementById('die2');
+
+ try{
+  d1.classList.add('rolling');
+  d2.classList.add('rolling');
+  await Promise.all([
+   rollNatural(d1,a),
+   rollNatural(d2,b)
+  ]);
+  document.getElementById('result').textContent=
+   'مجموع: '+(a+b)+'  |  '+a+' + '+b;
+ }finally{
+  d1.classList.remove('rolling');
+  d2.classList.remove('rolling');
+  button.disabled=false;
+  busy=false;
+ }
+}
+
+</script>
+</body>
+</html>

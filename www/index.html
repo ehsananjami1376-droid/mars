@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#160d08">
+<title>Mars Backgammon</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;background:#160d08}
+.landscape{position:fixed;width:100vh;height:100vw;left:50%;top:50%;transform:translate(-50%,-50%) rotate(90deg);overflow:hidden}
+.hidden{display:none!important}
+.lobby-hotspot{position:absolute;z-index:10;width:17%;height:27%;border:0;background:transparent;box-shadow:none;border-radius:0;padding:0;font-size:32px;display:flex;align-items:center;justify-content:center}
+.left-game{left:calc(78% - 492px);top:calc(70% - 3px);width:calc(17% + 60px)}
+.left-game img{width:calc(100% + 100px);height:100%;flex:none;display:block;object-fit:fill;pointer-events:none}
+.empty-middle{left:calc(78% - 333px);top:calc(36.5% + 136px)}
+.empty-middle img{width:calc(100% + 230px)}
+.empty-right{left:78%;top:3%}
+.board{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
+.dice-area{position:absolute;left:calc(50% - 111px);top:calc(50% - 56px);transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:12px}
+.dice-row{display:flex;gap:18px}
+
+.dice-row{display:flex;gap:24px;perspective:850px;align-items:center;justify-content:center}
+.die{position:relative;width:43px;height:43px;display:block;padding:0;border:0;background:transparent;transform-style:preserve-3d;will-change:transform}
+.face{position:absolute;inset:0;width:43px;height:43px;border:2px solid #c5a04c;border-radius:10px;background:linear-gradient(145deg,#fff,#dce1e9);box-shadow:inset 0 2px 5px #fff,0 0 5px #0005;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:6px;gap:2px;backface-visibility:hidden}
+.front{transform:translateZ(21.5px)}
+.back{transform:rotateY(180deg) translateZ(21.5px)}
+.right{transform:rotateY(90deg) translateZ(21.5px)}
+.left{transform:rotateY(-90deg) translateZ(21.5px)}
+.top{transform:rotateX(90deg) translateZ(21.5px)}
+.bottom{transform:rotateX(-90deg) translateZ(21.5px)}
+.pip{width:100%;height:100%;max-width:11px;max-height:11px;align-self:center;justify-self:center;border-radius:50%;background:radial-gradient(circle at 30% 25%,#777,#222 55%,#050505);box-shadow:0 1px 3px #000}
+.die.rolling{z-index:5}
+.result{color:white;background:#14233ddd;border:1px solid #e5bd61;border-radius:18px;padding:5px 15px;font:bold 15px sans-serif}
+button{border:1px solid #f1d17a;border-radius:22px;padding:9px 25px;color:white;background:linear-gradient(145deg,#a66d19,#68400e);font:bold 15px sans-serif;box-shadow:0 3px 8px #0008}
+button:disabled{opacity:.7}
+.profile-button{position:absolute;left:calc(50% - 111px);top:calc(50% - 56px);transform:translate(-50%,-50%);width:65px;height:59px;border-radius:50%;background:#5D4037;border:1px solid #fff;z-index:20;padding:0;font-size:32px;display:flex;align-items:center;justify-content:center}
+.profile-page{background:#fff;z-index:30}
+</style>
+</head>
+<body>
+<div class="landscape lobby" id="lobbyScreen">
+<button class="profile-button" aria-label="پروفایل" onclick="showProfile()">👤</button>
+<img class="board" src="./backgammon.png?v=3" alt="Mars Lobby">
+<button class="lobby-hotspot left-game" aria-label="بازی معمولی 1vs1" onclick="showGame()"><img src="./mamoli.png?v=2" alt="بازی معمولی 1vs1"></button>
+<button class="lobby-hotspot empty-middle" aria-label="به زودی"></button>
+<button class="lobby-hotspot empty-right" aria-label="به زودی"></button>
+</div>
+<div class="landscape game hidden" id="gameScreen">
+<img class="board" src="./backgammon.png?v=2" alt="">
+<div class="dice-area">
+<div class="dice-row"><div class="die" id="die1"></div><div class="die" id="die2"></div></div>
+<div class="result" id="result">تاس بریز</div>
+<button id="roll" onclick="rollDice()">🎲 پرتاب تاس</button>
+<button onclick="showLobby()">🏠 بازگشت به لابی</button>
+</div>
+</div>
+<div class="landscape profile-page hidden" id="profilePage"></div>
+<script>
+function showProfile(){
+ document.getElementById("lobbyScreen").classList.add("hidden");
+ document.getElementById("profilePage").classList.remove("hidden");
+}
+function showGame(){
+ document.getElementById('lobbyScreen').classList.add('hidden');
+ document.getElementById('gameScreen').classList.remove('hidden');
+}
+function showLobby(){
+ document.getElementById('gameScreen').classList.add('hidden');
+ document.getElementById('lobbyScreen').classList.remove('hidden');
+}
+const layouts={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+
+const faceNames=['front','back','right','left','top','bottom'];
+const faceValues=[1,6,3,4,2,5];
+function showDie(id,n){
+ const el=document.getElementById(id);
+ el.innerHTML='';
+ faceNames.forEach((name,i)=>{
+  const face=document.createElement('div');
+  face.className='face '+name;
+  const value=faceValues[i];
+  for(let j=0;j<9;j++){
+   const pip=document.createElement('span');
+   if(layouts[value].includes(j))pip.className='pip';
+   face.appendChild(pip);
+  }
+  el.appendChild(face);
+ });
+ orientDie(el,n);
+}
+function orientDie(el,n){
+ const rotations={
+  1:[0,0],6:[0,180],3:[0,-90],
+  4:[0,90],2:[-90,0],5:[90,0]
+ };
+ const r=rotations[n];
+ el.style.transform='rotateX('+r[0]+'deg) rotateY('+r[1]+'deg)';
+}
+showDie('die1',1);showDie('die2',1);
+let busy=false;
+
+function randomBetween(min,max){
+ return min+Math.random()*(max-min);
+}
+function rollNatural(el,n){
+ const base={
+  1:[0,0],6:[0,180],3:[0,-90],
+  4:[0,90],2:[-90,0],5:[90,0]
+ }[n];
+
+ const sign=()=>Math.random()<.5?-1:1;
+ const fx=base[0]+sign()*(2+Math.floor(Math.random()*3))*360;
+ const fy=base[1]+sign()*(2+Math.floor(Math.random()*3))*360;
+ const fz=sign()*(1+Math.floor(Math.random()*3))*360;
+
+ const heights=[-8,-43,-19,-34,-9,0];
+ const frames=[0,.13,.30,.48,.67,.84,1].map((t,i)=>{
+  let x,y,z,rx,ry,rz;
+  if(i===0){
+   x=0;y=0;z=0;rx=0;ry=0;rz=0;
+  }else if(i===6){
+   x=0;y=0;z=0;rx=fx;ry=fy;rz=fz;
+  }else{
+   x=randomBetween(-22,22);
+   y=heights[i]+randomBetween(-9,9);
+   z=randomBetween(-12,28);
+   rx=fx*t+randomBetween(-115,115);
+   ry=fy*t+randomBetween(-115,115);
+   rz=fz*t+randomBetween(-100,100);
+  }
+  return {
+   offset:t,
+   transform:`perspective(650px) translate3d(${x}px,${y}px,${z}px) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg)`
+  };
+ });
+
+ const duration=randomBetween(1400,1900);
+ const animation=el.animate(frames,{
+  duration,
+  easing:'cubic-bezier(.2,.65,.25,1)',
+  fill:'forwards'
+ });
+
+ return animation.finished.then(()=>{
+  showDie(el.id,n);
+  animation.cancel();
+ });
+}
+
+async function rollDice(){
+ if(busy)return;
+ busy=true;
+ const button=document.getElementById('roll');
+ button.disabled=true;
+ const a=1+Math.floor(Math.random()*6);
+ const b=1+Math.floor(Math.random()*6);
+ const d1=document.getElementById('die1');
+ const d2=document.getElementById('die2');
+
+ try{
+  d1.classList.add('rolling');
+  d2.classList.add('rolling');
+  await Promise.all([
+   rollNatural(d1,a),
+   rollNatural(d2,b)
+  ]);
+  document.getElementById('result').textContent=
+   'مجموع: '+(a+b)+'  |  '+a+' + '+b;
+ }finally{
+  d1.classList.remove('rolling');
+  d2.classList.remove('rolling');
+  button.disabled=false;
+  busy=false;
+ }
+}
+
+</script>
+</body>
+</html>
