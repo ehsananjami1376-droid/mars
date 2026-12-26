@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Mars Backgammon</string>
+    <string name="title_activity_main">Mars Backgammon</string>
+    <string name="package_name">ir.tournamentalist.mars</string>
+    <string name="custom_url_scheme">ir.tournamentalist.mars</string>
+</resources>
