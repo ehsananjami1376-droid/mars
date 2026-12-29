@@ -2,14 +2,39 @@
 <html lang="fa">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#160d08">
 <title>Mars Backgammon</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{width:100%;height:100%;overflow:hidden;background:#160d08}
 .landscape{position:fixed;width:100vh;height:100vw;left:calc(50% + 30px);top:calc(50% - 62px);transform:translate(-50%,-50%) rotate(90deg);overflow:hidden}
+@media (orientation:landscape){
+.landscape{width:100vw;height:100vh;left:0;top:0;transform:none}
+}
+
+
 .hidden{display:none!important}
+
+.game-mode-page{
+ position:fixed;inset:0;z-index:35;
+ background:linear-gradient(145deg,#173b29,#10251d);
+ display:flex;align-items:center;justify-content:center;gap:12%;
+}
+.game-mode-slot{
+ width:25%;height:25%;
+ display:flex;align-items:center;justify-content:center;
+ border:2px dashed rgba(228,190,118,.55);
+ border-radius:18px;
+ color:#e4be76;font:bold 25px sans-serif;
+}
+.game-mode-back{
+ position:absolute;top:18px;left:20px;
+ padding:9px 18px;border:1px solid #e4be76;
+ border-radius:9px;background:#493021;color:white;
+ font:bold 15px sans-serif;
+}
+
 .lobby-hotspot{position:absolute;z-index:10;width:17%;height:27%;border:0;background:transparent;box-shadow:none;border-radius:0;padding:0;font-size:32px;display:flex;align-items:center;justify-content:center}
 .left-game{left:calc(78% - 492px);top:calc(70% - 3px);width:calc(17% + 60px)}
 .left-game img{width:calc(100% + 100px);height:100%;flex:none;display:block;object-fit:fill;pointer-events:none}
@@ -18,7 +43,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#160d08}
 .empty-right{left:78%;top:3%}
 .board{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
 .vip-placeholder{position:absolute;right:80px;bottom:25px;width:285px;height:115px;z-index:11;border:0;border-radius:0;background:transparent;padding:0;opacity:1;overflow:hidden}
-.dice-area{position:absolute;left:calc(50% - 111px);top:calc(50% - 56px);transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:12px}
+.dice-area{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:12px}
 .dice-row{display:flex;gap:18px}
 
 .dice-row{display:flex;gap:24px;perspective:850px;align-items:center;justify-content:center}
@@ -81,18 +106,331 @@ button:disabled{opacity:.7}
 
 #mamoliGameButton{position:absolute;right:450px;bottom:25px;width:285px;height:75px;z-index:20;border:0;border-radius:0;background:transparent;padding:0}
 
+
+#gameScreen .game-profile-frame{
+ position:absolute;left:38px;top:18px;width:90px;height:90px;
+ object-fit:contain;z-index:30;pointer-events:none
+}
+
+/* محدوده خوردن مهره ها */
+#marsEatArea1,#marsEatArea2{
+ position:absolute!important;
+ left:138px!important;
+ width:5px!important;height:50px!important;
+ background:transparent!important;
+ border:none!important;
+ border-radius:2px!important;
+ z-index:32!important;
+ pointer-events:none!important
+}
+#marsEatArea1{top:38px!important}
+#marsEatArea2{top:248px!important}
+
+#gameScreen .game-profile-button{
+ position:absolute;left:83px;top:60px;transform:translate(-50%,-50%);
+ width:69px;height:69px;border-radius:50%;padding:0;
+ background:linear-gradient(145deg,#493021,#160d08);
+ border:2px solid #e4be76;z-index:31;font-size:29px;
+ display:flex;align-items:center;justify-content:center
+}
+
+
+#gameScreen .game-player-name-button{
+ position:absolute;left:38px;top:112px;width:90px;height:32px;
+ padding:3px 2px;border:1px solid #e4be76;border-radius:7px;
+ background:url('/mars/dokme.png') center/100% 100% no-repeat;
+ color:#24170b;font:bold 13px sans-serif;z-index:31;
+ box-shadow:0 2px 5px #0008
+}
+
+
+#gameScreen .game-player-two-frame{
+ position:absolute;left:38px;top:228px;width:90px;height:90px;
+ object-fit:contain;z-index:30;pointer-events:none
+}
+#gameScreen .game-player-two-avatar{
+ position:absolute;left:83px;top:270px;transform:translate(-50%,-50%);
+ width:69px;height:69px;border-radius:50%;padding:0;
+ background:linear-gradient(145deg,#493021,#160d08);
+ border:2px solid #e4be76;z-index:31;font-size:29px;
+ display:flex;align-items:center;justify-content:center
+}
+
+/* مهره کنار عکس بازیکنان */
+#gameScreen .game-profile-checker{
+ position:absolute!important;
+ left:135px!important;
+ width:32px!important;
+ height:29px!important;
+ top:98px!important;
+ z-index:40!important;
+}
+#gameScreen .game-profile-checker.black{
+ top:308px!important;
+}
+
+
+/* صاف ماندن عکس‌ها و نام بازیکنان هنگام چرخش صفحه */
+#gameScreen.mars-flipped .game-profile-frame,
+#gameScreen.mars-flipped .game-player-two-frame,
+#gameScreen.mars-flipped .game-profile-button,
+#gameScreen.mars-flipped .game-player-name-button,
+#gameScreen.mars-flipped .game-player-two-avatar,
+#gameScreen.mars-flipped .game-player-two-name{
+ transform:rotate(180deg);
+}
+
+/* جابه‌جایی دایره‌های پروفایل فقط در حالت چرخش */
+#gameScreen.mars-flipped .game-profile-button,
+#gameScreen.mars-flipped .game-player-two-avatar{
+ transform:translate(calc(-50% + 0px),calc(-50% + 4.5px)) rotate(180deg);
+}
+
+
+#gameScreen .game-player-two-name{
+ position:absolute;left:38px;top:322px;width:90px;height:32px;
+ padding:3px 2px;border:1px solid #e4be76;border-radius:7px;
+ background:url('/mars/dokme.png') center/100% 100% no-repeat;
+ color:#24170b;font:bold 13px sans-serif;z-index:31;
+ box-shadow:0 2px 5px #0008
+}
+\n
+#gameScreen .dice-area{
+ position:static!important;
+ left:auto!important;top:auto!important;
+ transform:none!important
+}
+#gameScreen #roll{
+ position:absolute!important;
+ left:-347px!important;top:-2px!important;
+ transform:translate(-50%,-50%)!important;
+ width:105px!important;min-width:105px!important;
+ height:34px!important;padding:3px 5px!important;
+ font-size:12px!important;z-index:36!important
+}
+#gameScreen .dice-row{
+ position:absolute!important;
+ left:calc(50% - 60px)!important;
+ top:calc(50% - 10px)!important;
+ width:200px!important;height:100px!important;
+ transform:translate(-50%,-50%)!important;
+ display:block!important;
+ z-index:35!important
+}
+#gameScreen .dice-row .die{
+ position:absolute!important;
+ left:0;top:0
+}
+
+
+
+/* محدوده تاس */
+#marsDiceArea{
+ position:absolute!important;
+ left:calc(50% - 60px)!important;
+ top:calc(50% - 10px)!important;
+ width:200px!important;
+ height:100px!important;
+ transform:translate(-50%,-50%)!important;
+ background:transparent!important;
+ border:none!important;
+ border-radius:5px!important;
+ z-index:30!important;
+ display:flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ color:#fff!important;
+ font:bold 11px sans-serif!important;
+ pointer-events:none!important;
+}
+
+#marsPointsLayer{
+ position:absolute;inset:0;width:100%;height:100%;
+ z-index:25;pointer-events:none;
+}
+#gameScreen.mars-flipped{
+ transform:rotate(180deg)!important;
+ transform-origin:50% 50%!important;
+}
+
+.mars-point{
+ position:absolute;
+ width:calc(2.5% + 3px + 5px);height:165px;
+ transform:translate(-50%,-50%);
+ display:flex;align-items:center;justify-content:center;
+ color:#fff;font:bold clamp(10px,1.4vw,18px) sans-serif;
+ text-shadow:0 1px 3px rgba(0,0,0,.65);
+ pointer-events:auto;
+ background:rgba(210,190,145,.07);
+ border:1px solid rgba(230,220,190,.38);
+ border-radius:0 0 45% 45%;
+ clip-path:polygon(50% 0,100% 20%,100% 88%,88% 100%,12% 100%,0 88%,0 20%);
+ box-shadow:none;
+}
+.mars-point.mars-point-legal{
+ background:linear-gradient(90deg,
+ rgba(20,145,45,.48),
+ rgba(80,255,105,.72),
+ rgba(20,145,45,.48));
+ border-color:rgba(145,255,155,.95);
+ box-shadow:0 0 12px rgba(30,255,75,.75);
+ cursor:pointer;
+}
+
+
+
+/* مهره های سفید منبت کاری شده */
+.mars-checker-stack{
+ position:absolute;
+ left:50%;
+ top:50%;
+ transform:translateX(-50%);
+ width:25px;
+ height:26px;
+ display:block;
+ z-index:50;
+ pointer-events:none;
+}.mars-checker{
+ position:absolute;
+ left:50%;
+ width:32px;
+ height:29px;
+ box-sizing:border-box;
+ transform:none;
+ border-radius:50%;
+ border:1px solid #a98245;
+ background:
+  radial-gradient(ellipse at 50% 50%,transparent 0 25%,#c49b5c 27% 31%,transparent 34% 48%,#d7b879 51% 55%,transparent 58%),
+  radial-gradient(ellipse at 35% 25%,#FFFFFF 0%,#EDEDED 48%,#CFCFCF 100%);
+ box-shadow:
+  0 3px 4px #000B,
+  0 1px 1px #0009,
+  inset 0 3px 4px #FFFFFF,
+  inset 0 -3px 5px #888888,
+  inset 1px 0 2px #FFFFFF,
+  inset -1px 0 3px #999999;
+}
+.mars-checker{top:0;z-index:1}
+.mars-checker-black{
+ background:
+  radial-gradient(ellipse at 50% 50%,transparent 0 25%,#b99a60 27% 31%,transparent 34% 48%,#d2b779 51% 55%,transparent 58%),
+  radial-gradient(ellipse at 35% 25%,#666666 0%,#292929 48%,#080808 100%);
+ box-shadow:
+  0 3px 4px #000C,
+  0 1px 1px #0009,
+  inset 0 3px 4px #AAAAAA,
+  inset 0 -3px 5px #000000,
+  inset 1px 0 2px #777777,
+  inset -1px 0 3px #050505;
+}
+
+
+#marsTestChecker{
+ position:relative;
+ width:29px;
+ height:8px;
+ box-sizing:border-box;
+ border-radius:4px;
+ border:1px solid #a98245;
+ background:radial-gradient(ellipse at 35% 25%,#FFFFFF 0%,#EDEDED 48%,#CFCFCF 100%);
+ box-shadow:0 2px 3px #000B,inset 0 2px 2px #FFFFFF,inset 0 -2px 3px #888888;
+ grid-row:1;
+ z-index:100000;
+}
+ .mars-exit-checker{
+ width:29px!important;
+ height:8px!important;
+ min-height:8px!important;
+ box-sizing:border-box!important;
+ border-radius:4px!important;
+ border:1px solid #a98245!important;
+ background:radial-gradient(ellipse at 35% 25%,#FFFFFF 0%,#EDEDED 48%,#CFCFCF 100%)!important;
+ box-shadow:0 2px 3px #000B,inset 0 2px 2px #FFFFFF,inset 0 -2px 3px #888888!important;
+}
+.mars-exit-checker.mars-checker-black{
+ background:radial-gradient(ellipse at 35% 25%,#666666 0%,#292929 48%,#080808 100%)!important;
+ box-shadow:0 2px 3px #000C,inset 0 2px 2px #AAAAAA,inset 0 -2px 3px #000000!important;
+}
+#marsExit1{
+ position:absolute;
+ right:22px;
+ top:calc(50% - 150px);
+ width:30px;
+ height:120px;
+ display:grid;
+ grid-template-rows:repeat(15, 8px);
+ background:transparent!important;
+ border:none!important;
+ z-index:99999;
+ pointer-events:none;
+}
+#marsExit2 {
+ position:absolute;
+ right:22px;
+ top:50%;
+ width:30px;
+ height:120px;
+ display:grid;
+ grid-template-rows:repeat(15, 8px);
+ background:transparent!important;
+ border:none!important;
+ z-index:99999;
+ pointer-events:none;
+}
+
+/* چرخش دکمه پرتاب تاس در حالت ۱۸۰ درجه */
+#gameScreen.mars-flipped #roll{
+ transform:translate(calc(-50% - 13px),calc(-50% - 7px)) rotate(180deg)!important;
+}
+
+/* پنل انتظار و وضعیت آنلاین مارس */
+.mars-status-overlay{
+ position:fixed;inset:0;z-index:9999;background:#0009;
+ display:flex;align-items:center;justify-content:center
+}
+.mars-status-overlay.hidden{display:none!important}
+.mars-status-panel{
+ position:relative;width:min(310px,84vw);min-height:145px;
+ padding:13px 12px 10px;border:1px solid #e4be76;border-radius:12px;
+ background:#382116 url('/mars/dokme.png') center/100% 100% no-repeat;
+ box-shadow:0 0 0 100vmax #0008,0 0 20px #e4be7688;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px
+}
+.mars-status-title{color:#fff2c8;font:bold 18px sans-serif;text-align:center}
+.mars-status-message{color:#fff;font:bold 13px sans-serif;text-align:center}
+.mars-status-avatars{display:flex;align-items:center;justify-content:center;gap:28px}
+.mars-status-player{display:flex;flex-direction:column;align-items:center;gap:4px;color:white;font:bold 11px sans-serif}
+.mars-status-avatar{
+ width:52px;height:52px;border:2px solid #e4be76;border-radius:50%;
+ background:linear-gradient(145deg,#65442b,#160d08);
+ display:flex;align-items:center;justify-content:center;
+ color:#ffe8a8;font:bold 19px sans-serif;overflow:hidden
+}
+.mars-avatar-reel{display:flex;flex-direction:column;align-items:center;gap:7px;animation:marsAvatarSlide .42s linear infinite}
+.mars-avatar-reel span{
+ width:42px;height:42px;border:2px solid #e4be76;border-radius:50%;
+ display:flex;align-items:center;justify-content:center;
+ background:linear-gradient(145deg,#65442b,#160d08);color:#ffe8a8;font-weight:bold
+}
+@keyframes marsAvatarSlide{from{transform:translateY(-48px)}to{transform:translateY(0)}}
+.mars-status-room{color:#ffe5a0;font:bold 13px sans-serif;direction:rtl}
+.mars-status-close{
+ border:1px solid #e4be76;border-radius:7px;background:#321b14;
+ color:white;padding:5px 18px;font:bold 12px sans-serif
+}
+
 </style>
 </head>
 <body>
 <div class="landscape lobby" id="lobbyScreen">
-<button id="mamoliGameButton" type="button" aria-label="ورود به بازی معمولی" onclick="showGame()"></button>
+<button id="mamoliGameButton" type="button" aria-label="ورود به بازی معمولی" onclick="showGameMode()"></button>
 
 <button class="profile-button" aria-label="پروفایل" onclick="showProfile()">👤</button>
 <div class="name-box" id="nameBox" aria-label="کادر نام"></div>
 <div class="level-box" id="levelBox" aria-label="کادر سطح"></div>
 <button class="gem-box" id="gemBox" aria-label="فروشگاه الماس" onclick="openStore()">💎 5</button>
 <img class="board" src="/mars/backgammon.png?v=3" alt="Mars Lobby">
-<button class="lobby-hotspot left-game" aria-label="بازی معمولی 1vs1" onclick="showGame()"><img src="/mars/mamoli.png?v=2" alt="بازی معمولی 1vs1"></button>
+<button class="lobby-hotspot left-game" aria-label="بازی معمولی 1vs1" onclick="showGameMode()"><img src="/mars/mamoli.png?v=2" alt="بازی معمولی 1vs1"></button>
 <button class="lobby-hotspot empty-middle" aria-label="به زودی"></button>
 <button class="lobby-hotspot empty-right" aria-label="به زودی"></button>
 <button class="vip-placeholder" type="button" onclick="showVipPage()"><img src="/mars/vip.png" alt="VIP" style="width:100%;height:100%;object-fit:fill;display:block"></button>
@@ -106,13 +444,59 @@ button:disabled{opacity:.7}
 <button class="vip-choice vip-ranking" type="button">جدول استاد بزرگان</button>
 <button class="vip-back" type="button" onclick="closeVipPage()">بازگشت</button>
 </div>
+
+<div class="landscape game-mode-page hidden" id="gameModePage">
+ <div class="game-mode-slot" id="Quick">Quick</div>
+ <div class="game-mode-slot" id="Friend">Friend</div>
+ <button class="game-mode-back" type="button" onclick="showLobby()">بازگشت</button>
+</div>
+<div class="mars-status-overlay hidden" id="marsStatusOverlay">
+ <div class="mars-status-panel">
+  <div class="mars-status-title" id="marsStatusTitle">در انتظار...</div>
+  <div class="mars-status-message" id="marsStatusMessage">در حال جست‌وجوی حریف</div>
+  <div class="mars-status-avatars" id="marsStatusAvatars">
+   <div class="mars-status-player">
+    <div class="mars-status-avatar" id="marsOwnAvatar">1</div>
+    <span id="marsOwnName">بازیکن من</span>
+   </div>
+   <div class="mars-status-player">
+    <div class="mars-status-avatar" id="marsOpponentAvatar">
+     <div class="mars-avatar-reel" id="marsAvatarReel">
+      <span>7</span><span>12</span><span>3</span><span>21</span><span>8</span>
+     </div>
+    </div>
+    <span id="marsOpponentName">حریف</span>
+   </div>
+  </div>
+  <div class="mars-status-room" id="marsStatusRoom"></div>
+  <button class="mars-status-close hidden" id="marsStatusClose"
+   type="button" onclick="closeMarsStatus()">بستن</button>
+ </div>
+</div>
 <div class="landscape game hidden" id="gameScreen">
+<div id="marsExit1"></div>
+<div id="marsExit2"></div>
+
 <img class="board" src="/mars/safhe.png?v=2" alt="">
+<div id="marsPointsLayer"></div>
+
+<div id="marsDiceArea">تاس</div>
+
+<img class="game-profile-frame" src="/mars/ghab.png?v=1" alt="">
+<div id="marsEatArea1"></div>
+<button class="game-profile-button" type="button" aria-label="پروفایل">👤</button>
+<button class="game-player-name-button" type="button">بازیکن اول</button>\n
+<img class="game-player-two-frame" src="/mars/ghab.png?v=1" alt="">
+<div id="marsEatArea2"></div>
+<button class="game-player-two-avatar" type="button" aria-label="نمایشگر پروفایل">👤</button>
+<button class="game-player-two-name" type="button">بازیکن دوم</button>
+<div class="mars-checker game-profile-checker"></div>
+<div class="mars-checker mars-checker-black game-profile-checker black"></div>
+
+
 <div class="dice-area">
-<div class="dice-row"><div class="die" id="die1"></div><div class="die" id="die2"></div></div>
-<div class="result" id="result">تاس بریز</div>
 <button id="roll" onclick="rollDice()">🎲 پرتاب تاس</button>
-<button onclick="showLobby()">🏠 بازگشت به لابی</button>
+<div class="dice-row"><div class="die" id="die1"></div><div class="die" id="die2"></div></div>
 </div>
 </div>
 <div class="landscape profile-page hidden" id="profilePage"><img class="ghab-image" src="/mars/ghab.png" alt="قاب پروفایل"><button class="ghab-button" id="ghabButton" aria-label="انتخاب تصویر پروفایل" onclick="openAvatarPanel()">👤</button>
@@ -228,12 +612,17 @@ function showProfile(){
  document.getElementById("lobbyScreen").classList.add("hidden");
  document.getElementById("profilePage").classList.remove("hidden");
 }
+function showGameMode(){
+ document.getElementById('lobbyScreen').classList.add('hidden');
+ document.getElementById('gameModePage').classList.remove('hidden');
+}
 function showGame(){
  document.getElementById('lobbyScreen').classList.add('hidden');
  document.getElementById('gameScreen').classList.remove('hidden');
 }
 function showLobby(){
  document.getElementById('gameScreen').classList.add('hidden');
+ document.getElementById('gameModePage').classList.add('hidden');
  document.getElementById('profilePage').classList.add('hidden');
  document.getElementById('vipPage').classList.add('hidden');
  document.getElementById('lobbyScreen').classList.remove('hidden');
@@ -343,15 +732,22 @@ function rollNatural(el,n){
  });
 }
 
-async function rollDice(){
- if(busy)return;
+async function playServerDice(values){
+ const a=Number(values?.[0]);
+ const b=Number(values?.[1]);
+ if(!Number.isInteger(a)||!Number.isInteger(b)||
+    a<1||a>6||b<1||b>6)return;
+
  busy=true;
  const button=document.getElementById('roll');
- button.disabled=true;
- const a=1+Math.floor(Math.random()*6);
- const b=1+Math.floor(Math.random()*6);
  const d1=document.getElementById('die1');
  const d2=document.getElementById('die2');
+ button.disabled=true;
+
+ d1.style.left=randomBetween(8,55)+'px';
+ d1.style.top=randomBetween(8,49)+'px';
+ d2.style.left=randomBetween(105,149)+'px';
+ d2.style.top=randomBetween(8,49)+'px';
 
  try{
   d1.classList.add('rolling');
@@ -370,6 +766,840 @@ async function rollDice(){
  }
 }
 
+async function rollDice(){
+ if(busy)return;
+ const net=window.MARS_NET;
+ if(!net||!net.ws||net.ws.readyState!==WebSocket.OPEN){
+  alert('اتصال بازی برقرار نیست.');
+  return;
+ }
+ busy=true;
+ document.getElementById('roll').disabled=true;
+ try{
+  net.ws.send(JSON.stringify({action:'roll'}));
+ }catch(e){
+  busy=false;
+  document.getElementById('roll').disabled=false;
+  alert('ارسال درخواست تاس ناموفق بود.');
+ }
+}
+
 </script>
+
+
+
+
+<script>
+(function(){
+ const xs=[23.446,28.451,33.509,38.620,43.730,48.841,
+           56.586,62.065,67.545,73.024,78.504,84.089];
+
+// نقشه ثابت جایگاه مهره‌های ۲۴ محدوده
+window.MARS_CHECKER_SLOT_LAYOUT = {
+  1:{dx:-12,dy:'- 11.5% - 40px',direction:1},
+  2:{dx:-12,dy:'- 11.5% - 40px',direction:1},
+  3:{dx:-12,dy:'- 11.5% - 40px',direction:1},
+  4:{dx:-12,dy:'- 11.5% - 40px',direction:1},
+  5:{dx:-12,dy:'- 11.5% - 40px',direction:1},
+  6:{dx:-12,dy:'- 11.5% - 40px',direction:1},
+  7:{dx:-12,dy:'- 11.5% - 40px',direction:1},
+  8:{dx:-12,dy:'- 11.5% - 40px',direction:1},
+  9:{dx:-12,dy:'- 11.5% - 40px',direction:1},
+  10:{dx:-12,dy:'- 11.5% - 40px',direction:1},
+  11:{dx:-12,dy:'- 11.5% - 40px',direction:1},
+  12:{dx:-12,dy:'- 11.5% - 40px',direction:1},
+  13:{dx:-13,dy:'+ 11.5% + 12px',direction:-1},
+  14:{dx:-13,dy:'+ 11.5% + 12px',direction:-1},
+  15:{dx:-13,dy:'+ 11.5% + 12px',direction:-1},
+  16:{dx:-13,dy:'+ 11.5% + 12px',direction:-1},
+  17:{dx:-13,dy:'+ 11.5% + 12px',direction:-1},
+  18:{dx:-13,dy:'+ 11.5% + 12px',direction:-1},
+  19:{dx:-13,dy:'+ 11.5% + 12px',direction:-1},
+  20:{dx:-13,dy:'+ 11.5% + 12px',direction:-1},
+  21:{dx:-13,dy:'+ 11.5% + 12px',direction:-1},
+  22:{dx:-13,dy:'+ 11.5% + 12px',direction:-1},
+  23:{dx:-13,dy:'+ 11.5% + 12px',direction:-1},
+  24:{dx:-13,dy:'+ 11.5% + 12px',direction:-1},
+};
+ const layer=document.getElementById('marsPointsLayer');
+ if(!layer || layer.dataset.ready==='1')return;
+
+ const initialCounts={1:5,12:2,17:3,19:5};
+ const blackCounts={13:5,7:5,5:3,24:2};
+ xs.forEach((x,i)=>{
+   [16,63.5].forEach((y,row)=>{
+     const number=row===0 ? i+1 : i+13;
+     const point=document.createElement('div');
+     point.className='mars-point';
+     point.id='marsPoint'+number;
+     point.dataset.point=number;
+     point.style.left=x+'%';
+     const rightOffsets = {1:4.5,13:4.5,2:6.5,14:6.5,3:8,15:8,4:10,16:10,5:11,17:11,6:13,18:13,7:15,19:15};
+     if(rightOffsets[number] !== undefined)
+       point.style.left='calc('+x+'% + '+rightOffsets[number]+'px)';
+     if(number===12 || number===24)
+       point.style.left='calc('+x+'% + 25px)';
+     if(number===11 || number===23)
+       point.style.left='calc('+x+'% + 23px)';
+     if(number===10 || number===22)
+       point.style.left='calc('+x+'% + 21px)';
+     if(number===9 || number===21)
+       point.style.left='calc('+x+'% + 19px)';
+     if(number===8 || number===20)
+       point.style.left='calc('+x+'% + 17px)';
+     point.style.top=(number>=13 ? 'calc('+y+'% - 7px)' : 'calc('+y+'% + 44px)');
+     if(number>=13 && number<=24)
+       point.style.top='calc('+y+'% + 33px)';
+     if(number>=1 && number<=12)
+       point.style.setProperty('transform','translate(-50%,-50%) rotate(180deg)','important');
+     point.textContent=number;
+     {
+       const slotLayout=window.MARS_CHECKER_SLOT_LAYOUT[number];
+       const stack=document.createElement('div');
+       stack.className='mars-checker-stack';
+       stack.id='marsCheckerStack'+number;
+
+       const isBlack=Object.prototype.hasOwnProperty.call(blackCounts,number);
+       const initialCount=initialCounts[number]||blackCounts[number]||0;
+       for(let i=1;i<=initialCount;i++){
+         const checker=document.createElement('div');
+         checker.className=isBlack?'mars-checker mars-checker-black':'mars-checker';
+         checker.id='marsChecker'+number+'_'+i;
+         checker.dataset.point=String(number);
+         checker.dataset.slot=String(i);
+         checker.dataset.checker=String(number)+'_'+i;
+         checker.style.top=(slotLayout.direction*(i<=5?(i-1)*29:116+(i-5)*14.5))+'px';
+         stack.appendChild(checker);
+       }
+
+       const horizontalOffset=({1:4.5,13:4.5,2:6.5,14:6.5,3:8,15:8,4:10,16:10,5:11,17:11,6:13,18:13,7:15,19:15,8:17,20:17,9:19,21:19,10:21,22:21,11:23,23:23,12:25,24:25}[number]||0)+slotLayout.dx;
+       stack.style.left='calc('+x+'% + '+horizontalOffset+'px)';
+       stack.style.top=row===0
+         ? 'calc('+y+'% - 11.5% + 4px)'
+         : 'calc('+y+'% + 11.5% + 45px)';
+       layer.appendChild(stack);
+     }
+     layer.appendChild(point);
+   });
+ });
+ layer.dataset.ready='1';
+
+
+})();
+</script>
+
+
+<script>
+function applyMarsPlayerOrientation(){
+ const game=document.getElementById('gameScreen');
+ const net=window.MARS_NET;
+ if(!game || !net)return;
+ const slot=net.playerSlots && net.playerSlots[net.player];
+ game.classList.toggle('mars-flipped',slot===1);
+}
+</script>
+
+
+<script>
+/* MARS_CHECKER_TAP_DRAG_V3_SERVER_AUTHORITY */
+(function(){
+ const game=document.getElementById('gameScreen');
+ const layer=document.getElementById('marsPointsLayer');
+ if(!game || !layer)return;
+
+ let pending=null;
+ let drag=null;
+ let selectedSource=null;
+
+ function getNet(){
+  return window.MARS_NET;
+ }
+
+ function updateHighlights(){
+  layer.querySelectorAll('.mars-point-legal').forEach(el=>{
+   el.classList.remove('mars-point-legal');
+  });
+
+  const n=getNet();
+  if(!n || !n.state || n.movePending)return;
+
+  const color=n.player===0?'white':'black';
+  if(n.state.turn!==color)return;
+
+  const barCount=Number(n.state.bar?.[color]||0);
+  const source=barCount>0?'bar':selectedSource;
+  if(source===null || source===undefined)return;
+
+  (Array.isArray(n.legalMoves)?n.legalMoves:[]).forEach(m=>{
+   if(String(m.source)!==String(source))return;
+   if(m.dest==='off')return;
+   const point=layer.querySelector(
+    '.mars-point[data-point="'+Number(m.dest)+'"]'
+   );
+   if(point)point.classList.add('mars-point-legal');
+  });
+ }
+
+ window.MARS_REFRESH_LEGAL_HIGHLIGHTS=updateHighlights;
+
+ function restore(){
+  const n=getNet();
+  if(n && n.state && typeof n.render==='function')n.render(n.state);
+  updateHighlights();
+ }
+
+ function sendMove(source,dest,candidate){
+  const n=getNet();
+  if(!candidate || !n || !n.ws ||
+     n.ws.readyState!==WebSocket.OPEN || n.movePending)return;
+
+  selectedSource=null;
+  n.movePending=true;
+  updateHighlights();
+
+  try{
+   n.ws.send(JSON.stringify({
+    action:'move',source,dest,die:candidate.die
+   }));
+  }catch(err){
+   n.movePending=false;
+   restore();
+   alert('ارسال حرکت به سرور ناموفق بود.');
+  }
+ }
+
+ function startDrag(e){
+  const checker=e.target.closest('.mars-checker');
+  if(!checker || checker.classList.contains('game-profile-checker'))return;
+  if(e.button!==undefined && e.button!==0)return;
+
+  const n=getNet();
+  if(!n || !n.state || n.movePending || !n.ws ||
+     n.ws.readyState!==WebSocket.OPEN)return;
+
+  const black=checker.classList.contains('mars-checker-black');
+  const color=n.player===0?'white':'black';
+  if(n.state.turn!==color || black!==(color==='black'))return;
+
+  const parent=checker.parentElement;
+  if(!parent || !parent.classList.contains('mars-checker-stack'))return;
+
+  const source=Number(checker.dataset.point);
+  const siblings=Array.from(
+   parent.querySelectorAll(':scope > .mars-checker')
+  );
+  if(!siblings.length || siblings[siblings.length-1]!==checker)return;
+
+  const legal=(Array.isArray(n.legalMoves)?n.legalMoves:[])
+   .some(m=>String(m.source)===String(source));
+  if(!legal)return;
+
+  e.preventDefault();
+  selectedSource=source;
+  updateHighlights();
+
+  const r=checker.getBoundingClientRect();
+  pending={
+   checker,source,black,
+   startX:e.clientX,startY:e.clientY,
+   ox:e.clientX-r.left,oy:e.clientY-r.top
+  };
+ }
+
+ game.addEventListener('pointerdown',startDrag);
+
+ document.addEventListener('pointermove',e=>{
+  if(!pending && !drag)return;
+  e.preventDefault();
+
+  if(pending && !drag){
+   const dx=e.clientX-pending.startX;
+   const dy=e.clientY-pending.startY;
+   if(Math.hypot(dx,dy)<7)return;
+
+   const d=pending;
+   pending=null;
+   const r=d.checker.getBoundingClientRect();
+   drag=d;
+   document.body.appendChild(d.checker);
+   Object.assign(d.checker.style,{
+    position:'fixed',
+    left:(e.clientX-d.ox)+'px',
+    top:(e.clientY-d.oy)+'px',
+    width:r.width+'px',
+    height:r.height+'px',
+    zIndex:'2147483647',
+    pointerEvents:'none',
+    touchAction:'none',
+    cursor:'grabbing',
+    transform:game.classList.contains('mars-flipped')
+     ?'rotate(180deg)':'none'
+   });
+  }
+
+  if(drag){
+   drag.checker.style.left=(e.clientX-drag.ox)+'px';
+   drag.checker.style.top=(e.clientY-drag.oy)+'px';
+  }
+ },{passive:false});
+
+ function finishDrag(){
+  if(pending){
+   pending=null;
+   updateHighlights();
+   return;
+  }
+  if(!drag)return;
+
+  const d=drag;
+  drag=null;
+  const r=d.checker.getBoundingClientRect();
+  let point=null,pointArea=0;
+
+  layer.querySelectorAll('.mars-point').forEach(el=>{
+   const q=el.getBoundingClientRect();
+   const w=Math.max(0,Math.min(r.right,q.right)-Math.max(r.left,q.left));
+   const h=Math.max(0,Math.min(r.bottom,q.bottom)-Math.max(r.top,q.top));
+   const a=w*h;
+   if(a>pointArea){pointArea=a;point=el;}
+  });
+
+  const exits=[
+   {el:document.getElementById('marsExit1'),black:true},
+   {el:document.getElementById('marsExit2'),black:false}
+  ];
+  let exit=null,exitArea=0;
+  exits.forEach(x=>{
+   if(!x.el)return;
+   const q=x.el.getBoundingClientRect();
+   const w=Math.max(0,Math.min(r.right,q.right)-Math.max(r.left,q.left));
+   const h=Math.max(0,Math.min(r.bottom,q.bottom)-Math.max(r.top,q.top));
+   if(w*h>exitArea){exitArea=w*h;exit=x;}
+  });
+
+  let dest=null;
+  if(exit && exitArea>pointArea && exit.black===d.black)dest='off';
+  else if(point)dest=Number(point.dataset.point);
+
+  const n=getNet();
+  const candidate=dest!==null && n && Array.isArray(n.legalMoves)
+   ? n.legalMoves.find(m=>
+      String(m.source)===String(d.source) &&
+      String(m.dest)===String(dest))
+   : null;
+
+  d.checker.remove();
+
+  if(!candidate){
+   selectedSource=null;
+   restore();
+   return;
+  }
+
+  sendMove(d.source,dest,candidate);
+ }
+
+ function cancelDrag(){
+  if(pending)pending=null;
+  if(drag){
+   drag.checker.remove();
+   drag=null;
+   selectedSource=null;
+   restore();
+  }else{
+   selectedSource=null;
+   updateHighlights();
+  }
+ }
+
+ document.addEventListener('pointerup',finishDrag);
+ document.addEventListener('pointercancel',cancelDrag);
+
+ layer.addEventListener('click',e=>{
+  const point=e.target.closest('.mars-point');
+  if(!point)return;
+
+  const n=getNet();
+  if(!n || !n.state || n.movePending || !n.ws ||
+     n.ws.readyState!==WebSocket.OPEN)return;
+
+  const color=n.player===0?'white':'black';
+  if(n.state.turn!==color)return;
+
+  const dest=Number(point.dataset.point);
+  const barCount=Number(n.state.bar?.[color]||0);
+
+  if(barCount>0){
+   const candidate=Array.isArray(n.legalMoves)
+    ? n.legalMoves.find(m=>
+       String(m.source)==='bar' && Number(m.dest)===dest)
+    : null;
+   if(candidate)sendMove('bar',dest,candidate);
+   return;
+  }
+
+  if(selectedSource===null)return;
+
+  const candidate=Array.isArray(n.legalMoves)
+   ? n.legalMoves.find(m=>
+      String(m.source)===String(selectedSource) &&
+      Number(m.dest)===dest)
+   : null;
+
+  if(candidate){
+   sendMove(selectedSource,dest,candidate);
+  }else{
+   selectedSource=null;
+   updateHighlights();
+  }
+ });
+
+ updateHighlights();
+})();
+</script>
+
+
+<script>
+/* MARS_TURN_ENGINE_V1 */
+(function(){
+ const game=document.getElementById('gameScreen');
+ const area1=document.getElementById('marsDiceArea');
+ const row=document.querySelector('#gameScreen .dice-row');
+ const button=document.getElementById('roll');
+ if(!game || !area1 || !row || !button)return;
+
+ const area2=document.createElement('div');
+ area2.id='marsDiceArea2';
+ Object.assign(area2.style,{
+  position:'absolute',
+  left:'calc(50% + 140px)',
+  top:'calc(50% - 10px)',
+  width:'200px',
+  height:'100px',
+  transform:'translate(-50%,-50%)',
+  zIndex:'35',
+  pointerEvents:'none'
+ });
+ game.appendChild(area2);
+
+ const die1=document.getElementById('die1');
+ const die2=document.getElementById('die2');
+ const die3=document.createElement('div');
+ die3.className='die';
+ die3.id='die3';
+ area2.appendChild(die3);
+ showDie('die3',1);
+
+ const status1=document.createElement('div');
+ const status2=document.createElement('div');
+ [status1,status2].forEach(el=>{
+  Object.assign(el.style,{
+   position:'absolute',left:'0',right:'0',bottom:'0',
+   textAlign:'center',color:'#fff',font:'bold 12px sans-serif',
+   textShadow:'0 1px 3px #000'
+  });
+ });
+ area1.appendChild(status1);
+ area2.appendChild(status2);
+
+ function place(el,parent,left){
+  parent.appendChild(el);
+  Object.assign(el.style,{left,top:'15px',position:'absolute'});
+ }
+ place(die1,area1,'78px');
+ place(die3,area2,'78px');
+ die2.style.display='none';
+ row.style.display='none';
+
+ window.MARS_TURN={
+  player:0,
+  phase:'waiting',
+  dice:[],
+  remainingDice:[],
+  misses:{1:0,2:0},
+  seconds:30,
+  timer:null,
+  openingDice:null
+ };
+
+ let rolling=false;
+ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+ const randomDie=()=>1+Math.floor(Math.random()*6);
+
+ async function animateDie(el,value){
+  el.classList.add('rolling');
+  try{await rollNatural(el,value);}
+  finally{el.classList.remove('rolling');}
+ }
+
+ function updateButton(){
+  if(window.MARS_TURN.phase==='finished'){
+   button.disabled=true;
+   button.textContent='بازی تمام شد';
+  }else if(window.MARS_TURN.player===1){
+   button.disabled=false;
+   button.textContent='🎲 ریختن تاس';
+  }else{
+   button.disabled=true;
+   button.textContent='نوبت حریف';
+  }
+ }
+
+ function stopTimer(){
+  if(window.MARS_TURN.timer){
+   clearInterval(window.MARS_TURN.timer);
+   window.MARS_TURN.timer=null;
+  }
+ }
+
+ function startTimer(){
+  stopTimer();
+  window.MARS_TURN.seconds=30;
+  window.MARS_TURN.timer=setInterval(()=>{
+   const t=window.MARS_TURN;
+   if(t.phase!=='playing')return;
+   t.seconds--;
+   status1.textContent='زمان: '+Math.max(0,t.seconds)+' ثانیه';
+   if(t.seconds<=0){
+    stopTimer();
+    t.misses[t.player]++;
+    if(t.misses[t.player]>=3){
+     t.phase='finished';
+     status1.textContent=t.player===1?'شما سه نوبت غیبت کردی؛ باختی':'حریف سه نوبت غیبت کرد؛ برنده شدی';
+     status2.textContent=status1.textContent;
+     updateButton();
+     return;
+    }
+    status1.textContent='زمان تمام شد؛ نوبت رد شد';
+    setTimeout(()=>switchTurn(),900);
+   }
+  },1000);
+ }
+
+ function switchTurn(){
+  const t=window.MARS_TURN;
+  if(t.phase==='finished')return;
+  t.player=t.player===1?2:1;
+  t.phase='playing';
+  t.dice=[];
+  t.remainingDice=[];
+  status1.textContent=t.player===1?'نوبت شما':'نوبت حریف';
+  status2.textContent=status1.textContent;
+  updateButton();
+  startTimer();
+ }
+
+ async function opening(){
+  const t=window.MARS_TURN;
+  t.phase='countdown';
+  button.disabled=true;
+  button.textContent='آماده‌سازی بازی';
+
+  for(let n=3;n>0;n--){
+   status1.textContent='شروع بازی '+n;
+   status2.textContent='شروع بازی '+n;
+   await wait(1000);
+  }
+
+  let a,b;
+  do{
+   status1.textContent='تاس بازیکن سفید';
+   status2.textContent='تاس بازیکن سیاه';
+   a=randomDie();
+   b=randomDie();
+   await Promise.all([animateDie(die1,a),animateDie(die3,b)]);
+   if(a===b){
+    status1.textContent='تساوی؛ پرتاب دوباره';
+    status2.textContent='تساوی؛ پرتاب دوباره';
+    await wait(700);
+   }
+  }while(a===b);
+
+  t.player=a>b?1:2;
+  t.openingDice={white:a,black:b};
+  t.dice=[a,b];
+  t.remainingDice=[a,b];
+  t.phase='playing';
+
+  status1.textContent=a>b?'شما بازیو شروع می‌کنی':'حریف بازیو شروع می‌کنه';
+  status2.textContent=b>a?'شما بازیو شروع می‌کنی':'حریف بازیو شروع می‌کنه';
+
+  updateButton();
+  startTimer();
+ }
+
+ window.MARS_START_TURN=opening;
+
+ const originalRoll=window.rollDice;
+ window.rollDice=async function(){
+  const t=window.MARS_TURN;
+  if(rolling || t.phase!=='playing' || t.player!==1)return;
+  if(t.remainingDice.length){
+   status1.textContent='از تاس‌های شروع برای حرکت اول استفاده کن';
+   return;
+  }
+  rolling=true;
+  button.disabled=true;
+  const a=randomDie(),b=randomDie();
+  try{
+   row.style.display='block';
+   area2.style.display='none';
+   place(die1,row,'8px');
+   place(die2,row,'105px');
+   die2.style.display='block';
+   await Promise.all([animateDie(die1,a),animateDie(die2,b)]);
+   t.dice=a===b?[a,a,a,a]:[a,b];
+   t.remainingDice=t.dice.slice();
+   status1.textContent='تاس‌ها: '+a+' و '+b+
+    (a===b?'؛ چهار حرکت':'؛ دو حرکت');
+  }finally{
+   rolling=false;
+   button.disabled=false;
+  }
+ };
+
+ const oldShowGame=window.showGame;
+ window.showGame=function(){
+  if(oldShowGame)oldShowGame();
+  if(window.MARS_TURN.phase==='waiting')opening();
+ };
+})();
+</script>
+
+
+<script>
+/* MARS_ONLINE_CONNECT_V1 */
+(function(){
+ const net = window.MARS_NET = {
+  ws:null, room:null, player:null, token:null,
+  state:null, mode:null, connected:false,
+  legalMoves:[], playerSlots:[], movePending:false, render:null
+ };
+
+ function send(data){
+  if(!net.ws || net.ws.readyState!==WebSocket.OPEN){
+   alert('اتصال به سرور برقرار نیست.');
+   return false;
+  }
+  net.ws.send(JSON.stringify(data));
+  return true;
+ }
+
+
+ function renderServerState(state){
+  if(!state || !state.board || !state.bar || !state.off)return;
+
+  const layoutMap=window.MARS_CHECKER_SLOT_LAYOUT;
+  if(!layoutMap)return;
+
+  for(let point=1;point<=24;point++){
+   const stack=document.getElementById('marsCheckerStack'+point);
+   if(!stack)continue;
+   stack.querySelectorAll(':scope > .mars-checker').forEach(el=>el.remove());
+
+   const value=Number(state.board[point]||0);
+   const isBlack=value<0;
+   const count=Math.abs(value);
+   const layout=layoutMap[point];
+
+   for(let i=1;i<=count;i++){
+    const checker=document.createElement('div');
+    checker.className=isBlack
+      ? 'mars-checker mars-checker-black'
+      : 'mars-checker';
+    checker.id='marsServerChecker'+point+'_'+i;
+    checker.dataset.point=String(point);
+    checker.dataset.slot=String(i);
+    checker.dataset.checker=point+'_'+i;
+    checker.style.top=(layout.direction*(i<=5?(i-1)*29:116+(i-5)*14.5))+'px';
+    checker.style.pointerEvents='auto';
+    checker.style.touchAction='none';
+    checker.style.cursor='grab';
+    stack.appendChild(checker);
+   }
+  }
+
+  const bars=[
+   {id:'marsEatArea1',color:'black',count:Number(state.bar.black||0)},
+   {id:'marsEatArea2',color:'white',count:Number(state.bar.white||0)}
+  ];
+  bars.forEach(item=>{
+   const area=document.getElementById(item.id);
+   if(!area)return;
+   area.replaceChildren();
+   for(let i=0;i<item.count;i++){
+    const checker=document.createElement('div');
+    checker.className='mars-checker mars-exit-checker'+
+      (item.color==='black'?' mars-checker-black':'');
+    checker.dataset.point='bar';
+    checker.style.position='relative';
+    checker.style.left='0';
+    checker.style.top='0';
+    checker.style.pointerEvents='auto';
+    checker.style.touchAction='none';
+    checker.style.cursor='grab';
+    area.appendChild(checker);
+   }
+  });
+
+  const exits=[
+   {id:'marsExit1',color:'black',count:Number(state.off.black||0)},
+   {id:'marsExit2',color:'white',count:Number(state.off.white||0)}
+  ];
+  exits.forEach(item=>{
+   const area=document.getElementById(item.id);
+   if(!area)return;
+   area.replaceChildren();
+   for(let i=0;i<item.count;i++){
+    const checker=document.createElement('div');
+    checker.className='mars-exit-checker'+
+      (item.color==='black'?' mars-checker-black':'');
+    checker.style.gridRow=String(i+1);
+    area.appendChild(checker);
+   }
+  });
+ }
+ net.render=renderServerState;
+ if(typeof window.MARS_REFRESH_LEGAL_HIGHLIGHTS==='function'){
+  window.MARS_REFRESH_LEGAL_HIGHLIGHTS();
+ }
+
+ function marsAvatarLabel(id){
+  const match=String(id||'p1').match(/^p(\\d+)$/);
+  return match?match[1]:'1';
+ }
+ function closeMarsStatus(){
+  document.getElementById('marsStatusOverlay').classList.add('hidden');
+ }
+ function showMarsWaiting(message, room){
+  const name=localStorage.getItem('marsPlayerName')||'بازیکن';
+  document.getElementById('marsStatusTitle').textContent='در انتظار...';
+  document.getElementById('marsStatusMessage').textContent=message||'در حال جست‌وجوی حریف';
+  document.getElementById('marsOwnName').textContent=name;
+  document.getElementById('marsOwnAvatar').textContent=marsAvatarLabel(localStorage.getItem('marsAvatar'));
+  document.getElementById('marsOpponentName').textContent='در حال جست‌وجو';
+  document.getElementById('marsOpponentAvatar').innerHTML=
+   '<div class="mars-avatar-reel" id="marsAvatarReel"><span>7</span><span>12</span><span>3</span><span>21</span><span>8</span></div>';
+  document.getElementById('marsStatusRoom').textContent=room?'کد میز: '+room:'';
+  document.getElementById('marsStatusAvatars').style.display='flex';
+  document.getElementById('marsStatusClose').classList.add('hidden');
+  document.getElementById('marsStatusOverlay').classList.remove('hidden');
+ }
+ function showMarsOpponentFound(opponent){
+  if(!opponent)return;
+  document.getElementById('marsStatusTitle').textContent='حریف پیدا شد!';
+  document.getElementById('marsStatusMessage').textContent='بازی در حال شروع است';
+  document.getElementById('marsStatusAvatars').style.display='flex';
+  document.getElementById('marsOpponentName').textContent=opponent.name||'حریف';
+  document.getElementById('marsOpponentAvatar').textContent=marsAvatarLabel(opponent.avatar);
+  document.getElementById('marsStatusRoom').textContent='';
+  document.getElementById('marsStatusClose').classList.add('hidden');
+  document.getElementById('marsStatusOverlay').classList.remove('hidden');
+  setTimeout(closeMarsStatus,1800);
+ }
+ function showMarsNotice(title,message){
+  document.getElementById('marsStatusTitle').textContent=title;
+  document.getElementById('marsStatusMessage').textContent=message;
+  document.getElementById('marsStatusAvatars').style.display='none';
+  document.getElementById('marsStatusRoom').textContent='';
+  document.getElementById('marsStatusClose').classList.remove('hidden');
+  document.getElementById('marsStatusOverlay').classList.remove('hidden');
+ }
+
+ function connect(request, mode){
+  if(net.ws && net.ws.readyState===WebSocket.OPEN){
+   showMarsNotice('اتصال فعال است','اتصال قبلی هنوز برقرار است.');
+   return;
+  }
+  net.mode=mode;
+  request.name=localStorage.getItem('marsPlayerName')||'بازیکن';
+  request.avatar=localStorage.getItem('marsAvatar')||'p1';
+  const ws=new WebSocket('wss://'+location.host+'/mars-ws/');
+  net.ws=ws;
+
+  ws.onopen=()=>{ net.connected=true; ws.send(JSON.stringify(request)); };
+  ws.onmessage=e=>{
+   let m;
+   try{m=JSON.parse(e.data)}catch(err){return}
+   if(m.type==='room_ready'){
+    net.room=m.room;
+    net.player=m.player;
+    net.token=m.token||net.token;
+    if(net.token) localStorage.setItem('marsReconnectToken',net.token);
+    if(mode==='friend' && request.action==='create_room'){
+     showMarsWaiting('میز ساخته شد؛ منتظر ورود دوستت هستیم',m.room);
+    }else if(m.waiting){
+     showMarsWaiting('در حال جست‌وجوی حریف؛ لطفاً منتظر بمانید');
+    }
+   }else if(m.type==='game_start'){
+    showMarsOpponentFound(m.opponent);
+    net.playerSlots=m.player_slots||[0,1];
+    net.state=m.state;
+    net.legalMoves=m.legal_moves||[];
+    net.movePending=false;
+    renderServerState(net.state);
+    showGame();
+    applyMarsPlayerOrientation();
+    playServerDice([m.opening.white,m.opening.black]);
+   }else if(m.type==='reconnected'){
+    closeMarsStatus();
+    net.room=m.room;
+    net.player=m.player;
+    net.playerSlots=m.player_slots||[0,1];
+    net.state=m.state;
+    net.legalMoves=m.legal_moves||[];
+    net.movePending=false;
+    renderServerState(net.state);
+    showGame();
+    applyMarsPlayerOrientation();
+   }else if(m.type==='game_state'){
+    net.state=m.state;
+    net.legalMoves=m.legal_moves||[];
+    net.movePending=false;
+    renderServerState(net.state);
+    if(m.event==='dice_rolled'){
+     playServerDice(m.rolled||m.state.dice);
+    }
+   }else if(m.type==='player_disconnected'){
+    showMarsNotice('ارتباط حریف قطع شد','تا دو دقیقه منتظر اتصال مجدد حریف می‌مانیم.');
+   }else if(m.type==='player_reconnected'){
+    showMarsNotice('اتصال برقرار شد','حریف دوباره متصل شد.');
+   }else if(m.type==='game_over'){
+    showMarsNotice('پایان بازی',m.reason==='reconnect_timeout'?'مهلت اتصال مجدد حریف تمام شد.':'بازی به پایان رسید.');
+    net.state=m.state||net.state;
+   }else if(m.type==='error'){
+    net.movePending=false;
+    if(net.state)renderServerState(net.state);
+    busy=false;
+    document.getElementById('roll').disabled=false;
+    showMarsNotice('خطای بازی',String(m.reason||'خطای نامشخص'));
+   }
+  };
+  ws.onclose=()=>{
+   net.connected=false;
+   if(net.ws===ws) net.ws=null;
+  };
+  ws.onerror=()=>showMarsNotice('خطای اتصال','اتصال به سرور مارس ناموفق بود.');
+ }
+
+ document.getElementById('Quick').addEventListener('click',()=>{
+  connect({action:'quick'},'quick');
+ });
+
+ document.getElementById('Friend').addEventListener('click',()=>{
+  if(confirm('برای ساخت میز جدید OK را بزن؛ برای ورود به میز دوستت Cancel را بزن.')){
+   connect({action:'create_room'},'friend');
+  }else{
+   const code=prompt('کد میز دوستت را وارد کن:');
+   if(code && code.trim()) connect({action:'join_room',code:code.trim()},'friend');
+  }
+ });
+})();
+</script>
+
 </body>
 </html>
+
+
+
+</style>
