@@ -618,6 +618,9 @@ function showGameMode(){
 }
 function showGame(){
  document.getElementById('lobbyScreen').classList.add('hidden');
+ document.getElementById('gameModePage').classList.add('hidden');
+ document.getElementById('profilePage').classList.add('hidden');
+ document.getElementById('vipPage').classList.add('hidden');
  document.getElementById('gameScreen').classList.remove('hidden');
 }
 function showLobby(){
@@ -1361,7 +1364,7 @@ function applyMarsPlayerOrientation(){
  const oldShowGame=window.showGame;
  window.showGame=function(){
   if(oldShowGame)oldShowGame();
-  if(window.MARS_TURN.phase==='waiting')opening();
+  if(window.MARS_TURN.phase==='waiting' && !(window.MARS_NET && window.MARS_NET.connected))opening();
  };
 })();
 </script>
@@ -1537,9 +1540,13 @@ function applyMarsPlayerOrientation(){
     net.state=m.state;
     net.legalMoves=m.legal_moves||[];
     net.movePending=false;
-    renderServerState(net.state);
     showGame();
     applyMarsPlayerOrientation();
+    try{
+     renderServerState(net.state);
+    }catch(err){
+     console.error('MARS_GAME_START_RENDER_ERROR',err);
+    }
     playServerDice([m.opening.white,m.opening.black]);
    }else if(m.type==='reconnected'){
     closeMarsStatus();
